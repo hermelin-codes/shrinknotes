@@ -2,9 +2,9 @@
 import { shrinkStream } from './stream.js';
 
 self.onmessage = (e) => {
-  const { id, raw } = e.data;
+  const { id, raw, strong } = e.data;
   try {
-    const res = shrinkStream(raw, (frac) => self.postMessage({ type: 'progress', id, frac }));
+    const res = shrinkStream(raw, (frac) => self.postMessage({ type: 'progress', id, frac }), strong);
     if (!res) { self.postMessage({ type: 'result', id, res: null }); return; }
     self.postMessage({ type: 'result', id, res }, [res.data.buffer]);
   } catch (err) {

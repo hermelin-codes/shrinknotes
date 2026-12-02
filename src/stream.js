@@ -3,10 +3,10 @@
 import { unzlibSync, inflateSync, zlibSync } from 'fflate';
 import { rewriteContent } from './content.js';
 
-export function shrinkStream(raw, onProgress) {
+export function shrinkStream(raw, onProgress, strong = false) {
   let decoded;
   try { decoded = unzlibSync(raw); } catch { try { decoded = inflateSync(raw); } catch { return null; } }
-  const res = rewriteContent(decoded, onProgress);
+  const res = rewriteContent(decoded, onProgress, strong);
   if (!res) return null;
   const packed = zlibSync(res.data, { level: 9, mem: 9 });
   if (packed.length >= raw.length) return null;      // never make things bigger

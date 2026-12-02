@@ -11,7 +11,7 @@ function poolSize(jobCount) {
   return Math.max(1, Math.min(jobCount, cap, Math.max(1, cores - 1)));
 }
 
-export function createRunner(jobCount, onProgress) {
+export function createRunner(jobCount, onProgress, strong = false) {
   let workers = [];
   let url = null;
   try {
@@ -32,7 +32,7 @@ export function createRunner(jobCount, onProgress) {
       threads: 0,
       run: (raw, id) => (chain = chain.then(async () => {
         await new Promise((r) => setTimeout(r, 30));
-        return shrinkStream(raw, (f) => onProgress(id, f));
+        return shrinkStream(raw, (f) => onProgress(id, f), strong);
       })),
       close() {},
     };
@@ -49,7 +49,7 @@ export function createRunner(jobCount, onProgress) {
       // buffer and only the streams being worked on are held twice in memory
       const raw = job.raw.slice();
       job.raw = null;
-      w.postMessage({ id: job.id, raw }, [raw.buffer]);
+      w.postMessage({ id: job.id, raw, strong }, [raw.buffer]);
       w._job = job;
     }
   };

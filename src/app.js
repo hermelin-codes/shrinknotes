@@ -22,13 +22,13 @@ if (window.claude && typeof window.claude.use === 'function') {
 }
 
 let busy = false;
-let single = null;          // { bytes, name } for the one-file view
+let single = null;          // { file, bytes, name, ms, strong } for the one-file view
 let results = [];           // [{ bytes, name }] for the several-files view
 
 class ShrinkError extends Error {}
 
-/** Shrink one File. onProgress(frac 0..1, label?). Returns { out, totals, ms }. */
-async function shrinkFile(file, onProgress) {
+/** Shrink one File. onProgress(frac 0..1, label?). strong: "Shrink even more". Returns { out, totals, ms }. */
+async function shrinkFile(file, onProgress, strong = false) {
   const t0 = performance.now();
   let runner = null;
   const weights = [], done = [];
@@ -45,7 +45,7 @@ async function shrinkFile(file, onProgress) {
     const { bytes: out, totals } = await shrinkPdf(bytes, (raw, id) => runner.run(raw, id), (e) => {
       if (e.type === 'plan') {
         e.streams.forEach((size, i) => { weights[i] = size; done[i] = 0; });
-        runner = createRunner(e.streams.length, (id, f) => { done[id] = f * 0.85; report(); });
+        runner = createRunner(e.streams.length, (id, f) => { done[id] = f * 0.85; report(); }, strong);
         onProgress(0.04, T.merging);
       } else if (e.type === 'done' || e.type === 'skip') {
         done[e.id] = 1; report();
@@ -94,29 +94,63 @@ function drawLine(rect, frac) {
 
 // ---------- one file
 
+function showWork(file) {
+  $('work-name').textContent = `${file.name} · ${fmtMB(file.size)}`;
+  drawLine($('bar-fill'), 0);
+  $('pct').textContent = '0%';
+  $('phase').textContent = T.reading;
+  show('view-work');
+}
+
+function workProgress(frac, label) {
+  const pct = drawLine($('bar-fill'), frac);
+  $('bar').setAttribute('aria-valuenow', String(pct));
+  $('pct').textContent = pct + '%';
+  if (label) $('phase').textContent = label;
+}
+
+function showDone(note = '') {
+  const { file, bytes, ms } = single;
+  $('done-name').textContent = file.name;
+  $('done-before').textContent = fmtMB(file.size);
+  $('done-after').textContent = fmtMB(bytes.length);
+  $('done-saving').textContent = pctSmaller(file.size, bytes.length);
+  $('done-detail').textContent = T.took(fmtSec(ms));
+  $('save-note').textContent = note;
+  $('harder').hidden = single.strong;     // "Shrink even more" is offered once per file
+  show('view-done');
+  $('save').focus();
+}
+
 async function handleOne(file) {
   if (!isPdf(file)) { fail(MSG_NOT_PDF); return; }
-  $('work-name').textContent = `${file.name} · ${fmtMB(file.size)}`;
-  show('view-work');
+  showWork(file);
   try {
-    const { out, ms } = await shrinkFile(file, (frac, label) => {
-      const pct = drawLine($('bar-fill'), frac);
-      $('bar').setAttribute('aria-valuenow', String(pct));
-      $('pct').textContent = pct + '%';
-      if (label) $('phase').textContent = label;
-    });
-    single = { bytes: out, name: smallName(file.name) };
-    $('done-name').textContent = file.name;
-    $('done-before').textContent = fmtMB(file.size);
-    $('done-after').textContent = fmtMB(out.length);
-    $('done-saving').textContent = pctSmaller(file.size, out.length);
-    $('done-detail').textContent = T.took(fmtSec(ms));
-    $('save-note').textContent = '';
-    show('view-done');
-    $('save').focus();
+    const { out, ms } = await shrinkFile(file, workProgress);
+    single = { file, bytes: out, name: smallName(file.name), ms, strong: false };
+    showDone();
   } catch (err) {
     fail(err.message);
   }
+}
+
+// "Shrink even more": run the original file again with coarser settings, only once.
+async function shrinkHarder() {
+  if (busy || !single || single.strong) return;
+  busy = true;
+  const prev = single;
+  showWork(prev.file);
+  let note = '';
+  try {
+    const { out, ms } = await shrinkFile(prev.file, workProgress, true);
+    if (out.length < prev.bytes.length) single = { ...prev, bytes: out, ms };
+    else note = T.noSmaller;
+  } catch {
+    note = T.noSmaller;
+  }
+  single.strong = true;
+  showDone(note);
+  busy = false;
 }
 
 // ---------- several files (processed one after another to keep memory low on iPads)
@@ -233,6 +267,7 @@ function reset() {
 
 $('file').addEventListener('change', (e) => handle(e.target.files));
 $('save').addEventListener('click', () => single && saveFile(single.bytes, single.name, 'application/pdf', $('save-note')));
+$('harder').addEventListener('click', shrinkHarder);
 $('again').addEventListener('click', reset);
 $('again-multi').addEventListener('click', reset);
 $('save-all').addEventListener('click', saveAll);

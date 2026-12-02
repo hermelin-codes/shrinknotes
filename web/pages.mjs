@@ -23,7 +23,7 @@ export const PAGES = [
     ogTitle: 'GoodNotes-PDF komprimieren',
     ogDescription: 'Riesige GoodNotes-Exporte klein gemacht. Die Handschrift bleibt scharf, nichts wird hochgeladen.',
     h1: '<span class="hl">GoodNotes</span>-PDF komprimieren.',
-    sub: 'Deine Handschrift bleibt scharf. Deine Datei verlässt nie dein Gerät.',
+    sub: 'Deine Handschrift bleibt scharf und wird komplett auf deinem Gerät verarbeitet.',
   },
 
   // ---------------------------------------------------------------- too large

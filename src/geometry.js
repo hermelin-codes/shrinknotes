@@ -3,18 +3,24 @@
 import { union as union2, FillRule } from 'clipper2-ts';
 
 const SCALE = 1000;             // Clipper works on integers: 0.001 user units
-const FLATTEN_TOL = 0.006;       // max curve→polyline deviation (user units)
-const SIMPLIFY_TOL = 0.02;      // max deviation after union (user units)
 const MAX_SEGMENTS = 64;
+
+// Tolerances in user units (1/72 inch). "strong" ("Shrink even more") trades a little
+// precision at deep zoom for fewer points; both stay below what you see at normal zoom.
+const TOL = {
+  normal: { flatten: 0.006, simplify: 0.02 },   // max curve→polyline / after-union deviation
+  strong: { flatten: 0.02, simplify: 0.08 },
+};
 
 
 /**
  * segs: Float64Array-like flat list produced by the lexer:
  *   op codes: 0=m(x,y) 1=l(x,y) 2=c(x1,y1,x2,y2,x3,y3) 3=v(x2,y2,x3,y3) 4=y(x1,y1,x3,y3) 5=h
  * Returns array of rings (each: flat number array [x0,y0,x1,y1,...] in user units)
- * or null if nothing fillable.
+ * or null if nothing fillable. strong: use the coarser "Shrink even more" tolerances.
  */
-export function unionStroke(ops, nums, evenOdd) {
+export function unionStroke(ops, nums, evenOdd, strong = false) {
+  const { flatten: FLATTEN_TOL, simplify: SIMPLIFY_TOL } = strong ? TOL.strong : TOL.normal;
   const paths = [];
   let path = null;
   let cx = 0, cy = 0, sx = 0, sy = 0;

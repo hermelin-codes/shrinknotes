@@ -10,6 +10,7 @@ export const STRINGS = {
     progress: 'Progress',
     to: 'to',
     savePdf: 'Save PDF',
+    shrinkHarder: 'Shrink even more',
     again: 'Shrink another one',
     saveAll: 'Save all as ZIP',
     shrinkMore: 'Shrink more',
@@ -51,6 +52,7 @@ export const STRINGS = {
     saved: 'Saved.',
     notSaved: 'Not saved.',
     saveFailed: "Saving didn't work here.",
+    noSmaller: "It doesn't get any smaller than this.",
   },
   de: {
     locale: 'de-DE',
@@ -60,6 +62,7 @@ export const STRINGS = {
     progress: 'Fortschritt',
     to: 'auf',
     savePdf: 'PDF speichern',
+    shrinkHarder: 'Noch kleiner machen',
     again: 'Noch eine komprimieren',
     saveAll: 'Alle als ZIP speichern',
     shrinkMore: 'Weitere komprimieren',
@@ -100,5 +103,6 @@ export const STRINGS = {
     saved: 'Gespeichert.',
     notSaved: 'Nicht gespeichert.',
     saveFailed: 'Speichern hat hier nicht funktioniert.',
+    noSmaller: 'Kleiner geht es nicht.',
   },
 };

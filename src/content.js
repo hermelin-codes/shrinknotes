@@ -22,18 +22,22 @@ class Writer {
   bytes(src, a, b) { this.ensure(b - a); this.buf.set(src.subarray(a, b), this.len); this.len += b - a; }
   byte(c) { this.ensure(1); this.buf[this.len++] = c; }
   ascii(s) { this.ensure(s.length); for (let i = 0; i < s.length; i++) this.buf[this.len++] = s.charCodeAt(i); }
-  // number with 2 decimals, shortest form: 12.5 → "12.5", 0.25 → ".25", -0 → "0"
+  // number with 2 decimals (1 with oneDecimal), shortest form: 12.5 → "12.5", 0.25 → ".25", -0 → "0"
   num(x) {
     this.ensure(24);
-    let v = Math.round(x * 100);
+    const q = this.oneDecimal ? 10 : 100;
+    let v = Math.round(x * q);
     if (v === 0) { this.buf[this.len++] = 48; return; }
     if (v < 0) { this.buf[this.len++] = 45; v = -v; }
-    const ip = Math.floor(v / 100), fp = v - ip * 100;
+    const ip = Math.floor(v / q), fp = v - ip * q;
     if (ip > 0) { const s = String(ip); for (let i = 0; i < s.length; i++) this.buf[this.len++] = s.charCodeAt(i); }
     if (fp > 0) {
       this.buf[this.len++] = 46;
-      this.buf[this.len++] = 48 + Math.floor(fp / 10);
-      if (fp % 10) this.buf[this.len++] = 48 + (fp % 10);
+      if (q === 10) this.buf[this.len++] = 48 + fp;
+      else {
+        this.buf[this.len++] = 48 + Math.floor(fp / 10);
+        if (fp % 10) this.buf[this.len++] = 48 + (fp % 10);
+      }
     }
   }
   result() { return this.buf.subarray(0, this.len); }
@@ -42,10 +46,13 @@ class Writer {
 /**
  * Rewrite one decoded content stream.
  * Returns { data: Uint8Array, stats } or null when the stream must stay untouched.
+ * strong ("Shrink even more"): coarser outlines, coordinates rounded to 0.1 instead of 0.01.
  */
-export function rewriteContent(src, onProgress) {
+export function rewriteContent(src, onProgress, strong = false) {
   const n = src.length;
   const out = new Writer(Math.max(1024, n >> 3));
+  out.oneDecimal = strong;
+  const prec = strong ? 10 : 100;
   const stats = { paths: 0, merged: 0, subpaths: 0 };
 
   // operand stack (numbers only; non-numeric operands set a flag)
@@ -144,7 +151,7 @@ export function rewriteContent(src, onProgress) {
       let done = false;
       if (fill && pathOk && !clip && pathOps.length) {
         stats.paths++;
-        const rings = unionStroke(pathOps, pathNums, op === 'f*');
+        const rings = unionStroke(pathOps, pathNums, op === 'f*', strong);
         if (rings) {
           let sub = 0;
           for (const o of pathOps) if (o === OP_M) sub++;
@@ -153,9 +160,9 @@ export function rewriteContent(src, onProgress) {
           for (const r of rings) {
             out.byte(10);
             out.num(r[0]); out.byte(32); out.num(r[1]); out.ascii(' m');
-            let px = Math.round(r[0] * 100), py = Math.round(r[1] * 100);
+            let px = Math.round(r[0] * prec), py = Math.round(r[1] * prec);
             for (let k = 2; k < r.length; k += 2) {
-              const qx = Math.round(r[k] * 100), qy = Math.round(r[k + 1] * 100);
+              const qx = Math.round(r[k] * prec), qy = Math.round(r[k + 1] * prec);
               if (qx === px && qy === py) continue;   // collapsed by rounding
               px = qx; py = qy;
               out.byte(10); out.num(r[k]); out.byte(32); out.num(r[k + 1]); out.ascii(' l');
