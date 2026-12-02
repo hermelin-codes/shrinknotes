@@ -53,6 +53,7 @@ export function rewriteContent(src, onProgress, strong = false) {
   const out = new Writer(Math.max(1024, n >> 3));
   out.oneDecimal = strong;
   const prec = strong ? 10 : 100;
+  let inText = false;              // q/cm aren't allowed inside BT … ET
   const stats = { paths: 0, merged: 0, subpaths: 0 };
 
   // operand stack (numbers only; non-numeric operands set a flag)
@@ -157,7 +158,25 @@ export function rewriteContent(src, onProgress, strong = false) {
           for (const o of pathOps) if (o === OP_M) sub++;
           stats.subpaths += sub;
           stats.merged++;
-          for (const r of rings) {
+          if (strong && !inText && rings.length) {
+            // "Shrink even more": coordinates relative to the stroke's first point, in tenths,
+            // as short integers ("835.7 28.3" → "-3 12"). Same 0.1 grid as below, fewer digits.
+            const ox = Math.round(rings[0][0] * 10), oy = Math.round(rings[0][1] * 10);
+            out.ascii('\nq .1 0 0 .1 '); out.num(ox / 10); out.byte(32); out.num(oy / 10); out.ascii(' cm');
+            for (const r of rings) {
+              let px = NaN, py = NaN;
+              for (let k = 0; k < r.length; k += 2) {
+                const qx = Math.round(r[k] * 10) - ox, qy = Math.round(r[k + 1] * 10) - oy;
+                if (qx === px && qy === py) continue;   // collapsed by rounding
+                px = qx; py = qy;
+                out.byte(10); out.ascii(String(qx)); out.byte(32); out.ascii(String(qy)); out.ascii(k ? ' l' : ' m');
+              }
+              out.ascii(' h');
+            }
+            out.byte(10);
+            out.ascii(op === 'f*' ? 'f*' : 'f');
+            out.ascii('\nQ');
+          } else for (const r of rings) {
             out.byte(10);
             out.num(r[0]); out.byte(32); out.num(r[1]); out.ascii(' m');
             let px = Math.round(r[0] * prec), py = Math.round(r[1] * prec);
@@ -169,7 +188,7 @@ export function rewriteContent(src, onProgress, strong = false) {
             }
             out.ascii(' h');
           }
-          if (rings.length) {                         // a lone f without a path is invalid; an empty outline paints nothing
+          if (rings.length && !(strong && !inText)) { // a lone f without a path is invalid; an empty outline paints nothing
             out.byte(10);
             out.ascii(op === 'f*' ? 'f*' : 'f');      // Clipper output is valid for both rules
           }
@@ -180,6 +199,8 @@ export function rewriteContent(src, onProgress, strong = false) {
       resetPath();
     } else {
       out.bytes(src, opStart, i);
+      if (op === 'BT') inText = true;
+      else if (op === 'ET') inText = false;
     }
     nOps = 0; complexOperand = false;
     opStart = i;
