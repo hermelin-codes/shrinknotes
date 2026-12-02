@@ -16,6 +16,7 @@ Exported a notebook from GoodNotes and got a 100 MB PDF that's too big to email,
 1. In GoodNotes, export your notebook or pages as **PDF**.
 2. Open ShrinkNotes and drop the PDF onto the page (or tap to pick it).
 3. Save the smaller PDF.
+4. Want it even smaller? Tap **Shrink even more**. It runs once more with coarser settings. Your handwriting stays vector and looks the same at normal zoom.
 
 Works on iPad, Mac, Windows and Linux in any current browser.
 
@@ -49,6 +50,8 @@ Yes, and open source.
 3. For each filled path (one pen stroke): flatten the Bézier curves, merge all overlapping shapes with the same fill rule the PDF uses (Clipper2), simplify the outline (Douglas–Peucker, 0.02 pt) and write it back with two decimals.
 4. Deflate and write the new PDF. A stream is only replaced if it actually got smaller.
 
+**Shrink even more** runs the original file through the same steps again, with coarser settings: curves are flattened at 0.02 pt, the outline is simplified at 0.08 pt and coordinates are rounded to 0.1 pt. Each stroke is wrapped in `q .1 0 0 .1 x y cm … Q`, so its points become short integers relative to its first point (`835.7 28.3` becomes `-3 12`).
+
 Streams are processed in parallel Web Workers.
 
 ```
@@ -68,6 +71,7 @@ build.mjs            bundles everything into dist/index.html
 npm install
 npm run build                     # → dist/index.html, open it in a browser
 npm run shrink -- in.pdf out.pdf  # shrink a file from the command line
+npm run shrink -- in.pdf out.pdf --strong  # the same with "Shrink even more"
 node scripts/make-images.cjs      # regenerate preview image and icons (needs playwright; favicon.ico via Pillow)
 ```
 
