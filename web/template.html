@@ -154,12 +154,12 @@ details h3 + p { margin-top: 2px; }
 /* ---- tip jar: a drawn jar pinned to the corner; the Ko-fi panel is only loaded on the first click */
 .tip { position: fixed; z-index: 10; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
 .tip-btn {
-  appearance: none; -webkit-appearance: none; display: block; width: 92px; height: 92px;
+  appearance: none; -webkit-appearance: none; display: block; width: 64px; height: 64px;
   margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform .15s ease;
 }
-.tip-btn svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 8px rgba(80, 60, 30, .28)); }
+.tip-btn svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 6px rgba(80, 60, 30, .28)); }
 .tip-btn:hover, .tip-btn[aria-expanded="true"] { transform: rotate(-7deg) scale(1.06); }
 .tip-btn .coin { transition: transform .2s ease; }
 .tip-btn:hover .coin { transform: translateY(5px); }
@@ -178,10 +178,10 @@ details h3 + p { margin-top: 2px; }
 .tip-close:focus-visible { outline: 3px solid var(--pen); outline-offset: 0; }
 .tip-frame { display: block; width: 100%; height: min(560px, calc(100vh - 260px)); height: min(560px, calc(100dvh - 260px)); min-height: 300px; border: 0; border-radius: 4px; background: var(--paper); }
 @media (max-width: 860px) {
-  .wrap { padding-bottom: 120px; }   /* the end of the page can scroll out from under the jar */
+  .wrap { padding-bottom: 96px; }   /* the end of the page can scroll out from under the jar */
 }
 @media (max-width: 560px) {
-  .tip-btn { width: 76px; height: 76px; }
+  .tip-btn { width: 56px; height: 56px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
