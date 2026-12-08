@@ -3,6 +3,7 @@ import { zipSync } from 'fflate';
 import { shrinkPdf } from './pdf.js';
 import { createRunner } from './runner.js';
 import { STRINGS } from './i18n.js';
+import { initTipJar } from './tipjar.js';
 
 const T = STRINGS[document.documentElement.lang.slice(0, 2)] || STRINGS.en;
 const $ = (id) => document.getElementById(id);
@@ -279,3 +280,5 @@ const sheet = $('sheet');
 sheet.addEventListener('drop', (e) => handle(e.dataTransfer.files));
 window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', (e) => e.preventDefault());
+
+initTipJar();

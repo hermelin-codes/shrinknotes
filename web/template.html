@@ -151,6 +151,39 @@ details h3 + p { margin-top: 2px; }
 .notes tbody th { font-weight: 600; color: var(--pencil); }
 .notes td:last-child { font-weight: 600; }
 
+/* ---- tip jar: a drawn jar pinned to the corner; the Ko-fi panel is only loaded on the first click */
+.tip { position: fixed; z-index: 10; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
+.tip-btn {
+  appearance: none; -webkit-appearance: none; display: block; width: 92px; height: 92px;
+  margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .15s ease;
+}
+.tip-btn svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 8px rgba(80, 60, 30, .28)); }
+.tip-btn:hover, .tip-btn[aria-expanded="true"] { transform: rotate(-7deg) scale(1.06); }
+.tip-btn .coin { transition: transform .2s ease; }
+.tip-btn:hover .coin { transform: translateY(5px); }
+.tip-btn:focus-visible { outline: 3px solid var(--pen); outline-offset: 4px; }
+.tip-panel {
+  position: absolute; right: 0; bottom: calc(100% + 14px);
+  width: min(330px, calc(100vw - 32px)); padding: 22px 16px 16px;
+  background: var(--paper); border-radius: 4px; box-shadow: var(--shadow);
+  transform: rotate(-0.7deg); transform-origin: bottom right;
+}
+.tip-panel::before { content: ""; position: absolute; top: -11px; left: 50%; margin-left: -40px; width: 80px; height: 24px; background: var(--tape); border-radius: 2px; transform: rotate(-4deg); }
+.tip-panel h2 { margin: 0; font-weight: 800; font-size: 19px; line-height: 1.2; padding-right: 28px; }
+.tip-panel p { margin: 2px 0 12px; color: var(--pencil); font-size: 15px; }
+.tip-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--pencil); font: 600 22px/1 var(--font-hand); border-radius: 50%; }
+.tip-close:hover { color: var(--ink); }
+.tip-close:focus-visible { outline: 3px solid var(--pen); outline-offset: 0; }
+.tip-frame { display: block; width: 100%; height: min(560px, calc(100vh - 260px)); height: min(560px, calc(100dvh - 260px)); min-height: 300px; border: 0; border-radius: 4px; background: var(--paper); }
+@media (max-width: 860px) {
+  .wrap { padding-bottom: 120px; }   /* the end of the page can scroll out from under the jar */
+}
+@media (max-width: 560px) {
+  .tip-btn { width: 76px; height: 76px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .sheet, .sheet.over { transform: none; }
@@ -228,11 +261,54 @@ details h3 + p { margin-top: 2px; }
       <summary>{{privacySummary}}</summary>
       <p>{{privacyP1}}</p>
       <p>{{privacyP2}}</p>
+      <p>{{privacyP3}}</p>
     </details>
     <span>{{free}} <a href="https://github.com/hermelin-codes/shrinknotes" target="_blank" rel="noopener">{{github}}</a> · <a href="mailto:shrinknotes@gmail.com">{{contact}}</a> · {{notAffiliated}} · <!--__LANG__--></span>
 <!--__NAV__-->
   </footer>
 </main>
+<aside class="tip">
+  <div id="tip-panel" class="tip-panel" role="dialog" aria-labelledby="tip-title" hidden>
+    <button id="tip-close" class="tip-close" type="button" aria-label="{{tipClose}}">×</button>
+    <h2 id="tip-title">{{tipTitle}}</h2>
+    <p>{{tipSub}}</p>
+    <div id="tip-slot" data-title="{{tipLabel}}"></div>
+  </div>
+  <button id="tip-btn" class="tip-btn" type="button" aria-label="{{tipLabel}}" aria-expanded="false" aria-controls="tip-panel">
+    <svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M50 4.5C75 3.5 96.5 24 95.5 50.5C94.5 76 74 96.5 49 95.5C24 94.5 4 75 5 49C6 24.5 26 5.5 50 4.5Z" fill="#fffaf0" stroke="#2a2520" stroke-width="2.6"/>
+      <path d="M47 7.5C71 5.5 93 24.5 93.5 48M90 68C84 84 68 94 51 93.5" stroke="#2a2520" stroke-width="1.1" opacity=".5"/>
+      <path d="M70 86l12-12M64 90l20-20M78 84l8-8" stroke="#7a6d5d" stroke-width="1" opacity=".35"/>
+      <path d="M35 31.5C30 34 27.5 39 27.5 45L28 79C28.3 85 31 88 37 88.4C45 89 55 89 63 88.4C69 88 71.7 85 72 79L72.5 45C72.5 39 70 34 65 31.5Z" fill="#eef2fa" stroke="#2a2520" stroke-width="2.4"/>
+      <path d="M29 70C40 66 60 66 71 70L71.5 79C71.2 84.5 68.8 87.3 63 87.6C55 88.2 45 88.2 37 87.6C31.2 87.3 28.8 84.5 28.5 79Z" fill="#fff3c4"/>
+      <g stroke="#2a2520" stroke-width="1.8" fill="#ffe36e">
+        <ellipse cx="38" cy="81" rx="6.5" ry="3.4"/>
+        <ellipse cx="51" cy="82.5" rx="6.5" ry="3.4"/>
+        <ellipse cx="63" cy="81" rx="6.3" ry="3.3"/>
+        <ellipse cx="44.5" cy="75.5" rx="6.3" ry="3.3" transform="rotate(-10 44.5 75.5)"/>
+        <ellipse cx="58" cy="75" rx="6.3" ry="3.3" transform="rotate(14 58 75)"/>
+      </g>
+      <g transform="rotate(-18 56 62)">
+        <rect x="45" y="55" width="23" height="13" rx="1.5" fill="#cfe6b8" stroke="#2a2520" stroke-width="1.8"/>
+        <circle cx="56.5" cy="61.5" r="3" stroke="#2a2520" stroke-width="1.3"/>
+      </g>
+      <path d="M33.5 39C31.8 44 31.5 52 31.8 58M33.3 63.5v3" stroke="#fff" stroke-width="3"/>
+      <path d="M33.5 24.5C44 23.5 56 23.5 66.5 24.5L66 31.8C56 32.8 44 32.8 34 31.8Z" fill="#2c57c9" stroke="#2a2520" stroke-width="2.2"/>
+      <path d="M38 25v6M43 24.6v6.6M57 24.6v6.6M62 25v6" stroke="#fffaf0" stroke-width="1" opacity=".6"/>
+      <path d="M45 26.8h10" stroke="#2a2520" stroke-width="2.6"/>
+      <g class="coin">
+        <ellipse cx="52.5" cy="15" rx="5.5" ry="5.8" fill="#ffe36e" stroke="#2a2520" stroke-width="1.8" transform="rotate(20 52.5 15)"/>
+        <path d="M51.5 12.5v5" stroke="#2a2520" stroke-width="1.2"/>
+        <path d="M44 11.5l-3-2M43.5 16l-3.5.5" stroke="#2a2520" stroke-width="1.2"/>
+      </g>
+      <g transform="rotate(-6 50 47)">
+        <path d="M25.5 40.5L74.5 40L75 53.5L25 54Z" fill="rgba(222,205,168,.92)"/>
+        <path d="M25.5 40.5l1.2 2.2-1.4 2.1 1.3 2.4-1.2 2.2 1.3 2.4-1.7 2.2M74.5 40l-1.2 2.3 1.4 2-1.3 2.4 1.3 2.2-1.3 2.4 1.6 2.2" stroke="#d9cbb0" stroke-width=".9"/>
+        <text x="50" y="50.7" text-anchor="middle" font-family="Shantell Sans, ui-rounded, sans-serif" font-weight="800" font-size="{{tipJarSize}}" fill="#2a2520">{{tipJar}} <tspan fill="#2c57c9">♥</tspan></text>
+      </g>
+    </svg>
+  </button>
+</aside>
 <template id="row-tpl">
   <li class="row" data-state="waiting">
     <div class="row-top"><span class="row-name"></span><span class="row-info">{{waiting}}</span></div>

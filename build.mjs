@@ -222,6 +222,7 @@ for (const page of PAGES) {
 
 // Cloudflare Pages response headers. The CSP allows no network requests except the
 // Cloudflare Web Analytics beacon, so the browser itself enforces that files are never uploaded.
+// The only frame it allows is Ko-fi's tip panel, a separate page that cannot read this one.
 // Every page inlines the same app bundle, so one hash covers them all.
 const appHash = createHash('sha256').update(appSrc).digest('base64');
 const csp = [
@@ -233,6 +234,7 @@ const csp = [
   "connect-src 'self' https://cloudflareinsights.com",
   'worker-src blob:',
   'child-src blob:',          // Safari < 15.5 reads child-src for workers
+  'frame-src https://ko-fi.com',   // the tip jar's Ko-fi panel, created only when the jar is clicked
   "base-uri 'none'",
   "form-action 'none'",
   "frame-ancestors 'none'",
