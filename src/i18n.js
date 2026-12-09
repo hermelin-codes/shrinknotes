@@ -93,7 +93,7 @@ export const STRINGS = {
     tipJarSize: '8.6',
     tipLabel: 'ShrinkNotes auf Ko-fi unterstützen',
     tipTitle: 'Gefällt dir ShrinkNotes?',
-    tipSub: 'Wirf was ins Glas. Ganz freiwillig.',
+    tipSub: 'Wirf was ins Glas. Oder mach’s nicht.',
     tipClose: 'Schließen',
     privacyP3: 'Das Trinkgeldglas lädt Ko-fi erst, wenn du draufklickst.',
     reading: 'Datei wird gelesen…',
