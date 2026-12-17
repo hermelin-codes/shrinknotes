@@ -17,6 +17,10 @@ const MSG_NOT_PDF = T.notPdf;
 const MSG_NOTHING = T.nothing;
 const MSG_UNREADABLE = T.unreadable;
 
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// iOS in-app browsers (Google app, Instagram, ...) can't do blob downloads; Safari itself can.
+const IN_APP_IOS = IS_IOS && (/GSA\/|FBAN|FBAV|Instagram|Line\/|Twitter|TikTok|musical_ly|Reddit|LinkedInApp|Snapchat|Pinterest/i.test(navigator.userAgent) || !/Safari\//.test(navigator.userAgent));
+
 let downloadsCap = null;
 if (window.claude && typeof window.claude.use === 'function') {
   window.claude.use('downloads').then((d) => { downloadsCap = d; }).catch(() => {});
@@ -239,7 +243,25 @@ async function saveFile(bytes, name, type, noteEl) {
     }
     return;
   }
+  // iOS: in-app browsers (Google app, Instagram, ...) silently ignore <a download> on blob URLs.
+  // The share sheet works everywhere on iOS and offers "Save to Files".
+  if (IN_APP_IOS && navigator.share && navigator.canShare) {
+    try {
+      const file = new File([blob], name, { type });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;   // user closed the sheet
+    }
+  }
   const url = URL.createObjectURL(blob);
+  if (IN_APP_IOS) {
+    // last resort: show the file in a tab, where the viewer has its own share/save button
+    if (!window.open(url, '_blank')) location.href = url;
+    return;
+  }
   const a = document.createElement('a');
   a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
