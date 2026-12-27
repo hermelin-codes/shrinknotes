@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 const fmtMB = (b) => (b / 1e6).toLocaleString(T.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' MB';
 const fmtSec = (ms) => (ms / 1000).toLocaleString(T.locale, { maximumFractionDigits: ms < 10000 ? 1 : 0 }) + ' s';
 const pctSmaller = (before, after) => T.smaller(Math.round((1 - after / before) * 100));
-const smallName = (name) => name.replace(/\.pdf$/i, '') + T.smallSuffix + '.pdf';
+const smallName = (name, suffix = T.smallSuffix) => name.replace(/\.pdf$/i, '') + suffix + '.pdf';
 const isPdf = (f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
 
 const MSG_NOT_PDF = T.notPdf;
@@ -148,7 +148,7 @@ async function shrinkHarder() {
   let note = '';
   try {
     const { out, ms } = await shrinkFile(prev.file, workProgress, true);
-    if (out.length < prev.bytes.length) single = { ...prev, bytes: out, ms };
+    if (out.length < prev.bytes.length) single = { ...prev, bytes: out, name: smallName(prev.file.name, T.superSmallSuffix), ms };
     else note = T.noSmaller;
   } catch {
     note = T.noSmaller;
