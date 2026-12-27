@@ -105,7 +105,7 @@ export const STRINGS = {
     smaller: (pct) => pct + ' % kleiner',
     took: (sec) => 'in ' + sec,
     smallSuffix: ' (klein)',
-    superSmallSuffix: ' (klein)',
+    superSmallSuffix: ' (super klein)',
     notPdf: 'Das ist keine PDF. Exportiere dein Notizbuch in GoodNotes als PDF und wähle diese Datei.',
     nothing: 'Hier gibt es nichts zu komprimieren. ShrinkNotes ist für handschriftliche GoodNotes-Notizen gemacht, und diese PDF scheint keine zu enthalten.',
     unreadable: 'Diese Datei konnte nicht gelesen werden. Ist das ein unveränderter PDF-Export aus GoodNotes?',
