@@ -76,18 +76,21 @@ function show(view) {
 }
 
 // For PDFs without handwriting, point to a general-purpose compressor (also runs in the browser).
-const OTHER_COMPRESSOR = 'https://opentoolkit.github.io/CompressPDF/';
+const OTHER_COMPRESSOR = 'https://zhukovskyi.space/tools/fileforge/app/#pdf-compress';
 
 function fail(msg) {
   const el = $('error-msg');
   el.textContent = msg;
-  if (msg === MSG_NOTHING) {
-    const a = document.createElement('a');
-    a.href = OTHER_COMPRESSOR; a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = T.tryLink;
-    el.append(T.tryBefore, a, T.tryAfter);
-  }
+  if (msg === MSG_NOTHING) suggestOther(el);
   show('view-error');
+}
+
+// appends "Maybe try a general PDF compressor." to a message
+function suggestOther(el) {
+  const a = document.createElement('a');
+  a.href = OTHER_COMPRESSOR; a.target = '_blank'; a.rel = 'noopener';
+  a.textContent = T.tryLink;
+  el.append(T.tryBefore, a, T.tryAfter);
 }
 
 // the pen line is revealed left to right by widening its clip rectangle (viewBox is 400 wide)
@@ -122,6 +125,7 @@ function showDone(note = '') {
   $('done-saving').textContent = pctSmaller(file.size, bytes.length);
   $('done-detail').textContent = T.took(fmtSec(ms));
   $('save-note').textContent = note;
+  if (note === T.noSmaller) suggestOther($('save-note'));
   $('harder').hidden = single.strong;     // "Shrink even more" is offered once per file
   show('view-done');
   $('save').focus();
